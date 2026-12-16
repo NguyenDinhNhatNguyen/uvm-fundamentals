@@ -34,25 +34,42 @@ class dv_demo_seq extends uvm_sequence #(dv_tlm);
     noise(gap, 0);
   endtask
 
+  int unsigned cp_n, cp_err;
+
+  // [CHECKPOINT] line for the phase that just ended: PASS when no UVM_ERROR was reported during it.
+  // The scoreboard can report an error a few clocks after the stimulus, so it may land in the next phase.
+  function void cp_log(string what);
+    uvm_report_server rs = uvm_report_server::get_server();
+    int unsigned      e  = rs.get_severity_count(UVM_ERROR);
+    cp_n++;
+    `uvm_info("CHECKPOINT", $sformatf("%0d. %s ... %s", cp_n, what, e == cp_err ? "PASS" : "FAIL"), UVM_NONE)
+    cp_err = e;
+  endfunction
+
   task body;
     bit [15:0] v[10] = '{16'd0, 16'd1, 16'd2, 16'd3, 16'd255, 16'd256, 16'd32767, 16'd32768, 16'd65534, 16'd65535};
 
     noise(3, 0);
     // U1: simple divisions, each one waits for done and one idle clock
     op(100, 7, 17); op(0, 5, 17); op(7, 7, 17); op(1000, 10, 17); op(6, 3, 17); op(12, 4, 17);
+    cp_log("U1: simple divisions, each one waits for done and one idle clock");
     // U2: operand pairs from the edge values, back to back
     foreach (v[i]) foreach (v[j]) op(v[i], v[j], 16);
     noise(20, 0);
+    cp_log("U2: operand pairs from the edge values, back to back");
     // U3: division by zero, then a normal division (div0 must clear)
     op(123, 0, 3); op(100, 3, 17); op(0, 0, 2); op(65535, 0, 2); op(50, 7, 17);
+    cp_log("U3: division by zero, then a normal division (div0 must clear)");
     // U4: start while busy is ignored, operands change while busy
     cyc(1, 16'd1000, 16'd7); noise(6, 1); noise(10, 0);
     cyc(1, 16'd65535, 16'd2); noise(16, 1);
     noise(3, 0);
+    cp_log("U4: start while busy is ignored, operands change while busy");
     // U5: reset in the middle of a division
     cyc(1, 16'd500, 16'd9); noise(6, 0); do_rst(); noise(20, 0);
     op(500, 9, 17);
     cyc(1, 16'd9, 16'd0); do_rst(); noise(3, 0);
+    cp_log("U5: reset in the middle of a division");
     // U6: random operations
     repeat (num_rand) begin
       bit [15:0] a, b;
@@ -65,6 +82,7 @@ class dv_demo_seq extends uvm_sequence #(dv_tlm);
       else                        op(a, b, gap);
     end
     noise(20, 0);
+    cp_log("U6: random operations");
   endtask
 
 endclass

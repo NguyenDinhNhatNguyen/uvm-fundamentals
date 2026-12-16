@@ -4,21 +4,21 @@ The rules B1 to B5 are in [spec.md](spec.md). One test, `bs_demo_test`, runs a d
 
 ## Checks
 
-| Check | Where | Rules |
-|---|---|---|
-| Result and zero flag of every operation against a reference function (the 64 bit word `{data, data}` shifted, a different method from the RTL stages) | scoreboard, `RESULT` lines | B3, B4 |
-| `out_valid` equals `in_valid` one clock earlier | scoreboard, SVA `A_LATENCY`, `A_NO_VALID_WITHOUT_INPUT` | B1, B2 |
-| `zero` follows `result` | SVA `A_ZERO_FLAG` | B4 |
-| Outputs are not X when `out_valid` is 1 | SVA `A_OUTPUT_KNOWN` | B3 |
+| Check | Where | Rules | Priority | Status | Remark |
+|---|---|---|---|---|---|
+| Result and zero flag of every operation against a reference function (the 64 bit word `{data, data}` shifted, a different method from the RTL stages) | scoreboard, `RESULT` lines | B3, B4 | P0 | Done | PASS in regression 2026-12-16 |
+| `out_valid` equals `in_valid` one clock earlier | scoreboard, SVA `A_LATENCY`, `A_NO_VALID_WITHOUT_INPUT` | B1, B2 | P0 | Done | PASS in regression 2026-12-16 |
+| `zero` follows `result` | SVA `A_ZERO_FLAG` | B4 | P0 | Done | PASS in regression 2026-12-16 |
+| Outputs are not X when `out_valid` is 1 | SVA `A_OUTPUT_KNOWN` | B3 | P0 | Done | PASS in regression 2026-12-16 |
 
 ## Directed scenarios
 
-| Id | Scenario | Rules |
-|---|---|---|
-| U1 | Every mode, every `amt` 0 to 31, on five patterns (0x80000001, 0xFFFFFFFF, 0x00000001, 0x80000000, 0x12345678), back to back | B3, B4, B5 |
-| U2 | Data 0 in every mode (zero flag set) | B4 |
-| U3 | Single operations separated by idle clocks with garbage operands | B1, B2 |
-| U4 | Random operations at two valid densities (50 and 90 percent) | all |
+| Id | Scenario | Rules | Priority | Status | Remark |
+|---|---|---|---|---|---|
+| U1 | Every mode, every `amt` 0 to 31, on five patterns (0x80000001, 0xFFFFFFFF, 0x00000001, 0x80000000, 0x12345678), back to back | B3, B4, B5 | P0 | Done | PASS in regression 2026-12-16 |
+| U2 | Data 0 in every mode (zero flag set) | B4 | P0 | Done | PASS in regression 2026-12-16 |
+| U3 | Single operations separated by idle clocks with garbage operands | B1, B2 | P0 | Done | PASS in regression 2026-12-16 |
+| U4 | Random operations at two valid densities (50 and 90 percent) | all | P1 | Done | PASS in regression 2026-12-16 |
 
 ## Coverage
 
@@ -36,3 +36,13 @@ The rules B1 to B5 are in [spec.md](spec.md). One test, `bs_demo_test`, runs a d
 ## Pass criteria
 
 Normal run: `UVM_ERROR` 0, simulator errors (assertion failures) 0, coverage 100 percent. Bug runs: `UVM_ERROR` above 0.
+
+## Open items
+
+| ID | Item | Note | Priority | Status | Remark |
+|---|---|---|---|---|---|
+| O1 | Reset in the middle of an operation, then normal operation again | not covered by `barrel_shifter` tests yet | P1 | Not started | |
+
+Priority: P0 must, P1 should, P2 could (reset, data path and protocol rules P0, random mix P1, extra measurements P2).
+
+Totals: 8 Done, 0 In progress, 1 Not started.

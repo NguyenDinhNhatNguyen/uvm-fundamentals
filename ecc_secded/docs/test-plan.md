@@ -4,23 +4,23 @@ The rules E1 to E7 are in [spec.md](spec.md). One test, `ec_demo_test`, runs a d
 
 ## Checks
 
-| Check | Where | Rules |
-|---|---|---|
-| `out_valid` is `in_valid` of the clock before, 0 after a reset | scoreboard, SVA `A_LATENCY`, `A_NO_VALID_WITHOUT_INPUT` | E1, E2 |
-| `out_code` of an encode equals the reference codeword | scoreboard, `RESULT` lines | E3 |
-| `out_data`, `sec`, `ded`, `pos` of a decode equal the reference (`out_data` is not compared for a double error) | scoreboard, `RESULT` lines | E4 to E7 |
-| No X on the valid outputs of the operation, `sec` and `ded` never both 1, `pos` at most 38 | SVA `A_OUTPUT_KNOWN`, `A_SEC_DED_EXCL`, `A_POS_RANGE` | E5, E6 |
+| Check | Where | Rules | Priority | Status | Remark |
+|---|---|---|---|---|---|
+| `out_valid` is `in_valid` of the clock before, 0 after a reset | scoreboard, SVA `A_LATENCY`, `A_NO_VALID_WITHOUT_INPUT` | E1, E2 | P0 | Done | PASS in regression 2026-12-16 |
+| `out_code` of an encode equals the reference codeword | scoreboard, `RESULT` lines | E3 | P0 | Done | PASS in regression 2026-12-16 |
+| `out_data`, `sec`, `ded`, `pos` of a decode equal the reference (`out_data` is not compared for a double error) | scoreboard, `RESULT` lines | E4 to E7 | P0 | Done | PASS in regression 2026-12-16 |
+| No X on the valid outputs of the operation, `sec` and `ded` never both 1, `pos` at most 38 | SVA `A_OUTPUT_KNOWN`, `A_SEC_DED_EXCL`, `A_POS_RANGE` | E5, E6 | P0 | Done | PASS in regression 2026-12-16 |
 
 ## Directed scenarios
 
-| Id | Scenario | Rules |
-|---|---|---|
-| U1 | Encode of corner and walking patterns (0, all ones, one bit set in each of the 32 positions) | E3 |
-| U2 | Decode of the same codewords without error | E4 |
-| U3 | Every single bit flip, all 39 indexes, on three data patterns | E5 |
-| U4 | Every pair of flipped bits (741 pairs) on one pattern | E6, E7 |
-| U5 | Single operations separated by idle clocks with garbage operands | E2 |
-| U6 | Random encode and decode with 0, 1 or 2 flipped bits, two valid densities | all |
+| Id | Scenario | Rules | Priority | Status | Remark |
+|---|---|---|---|---|---|
+| U1 | Encode of corner and walking patterns (0, all ones, one bit set in each of the 32 positions) | E3 | P0 | Done | PASS in regression 2026-12-16 |
+| U2 | Decode of the same codewords without error | E4 | P0 | Done | PASS in regression 2026-12-16 |
+| U3 | Every single bit flip, all 39 indexes, on three data patterns | E5 | P0 | Done | PASS in regression 2026-12-16 |
+| U4 | Every pair of flipped bits (741 pairs) on one pattern | E6, E7 | P0 | Done | PASS in regression 2026-12-16 |
+| U5 | Single operations separated by idle clocks with garbage operands | E2 | P0 | Done | PASS in regression 2026-12-16 |
+| U6 | Random encode and decode with 0, 1 or 2 flipped bits, two valid densities | all | P0 | Done | PASS in regression 2026-12-16 |
 
 ## Coverage
 
@@ -38,3 +38,13 @@ The rules E1 to E7 are in [spec.md](spec.md). One test, `ec_demo_test`, runs a d
 ## Pass criteria
 
 Normal run: `UVM_ERROR` 0, simulator errors (assertion failures) 0, coverage 100 percent. Bug runs: `UVM_ERROR` above 0.
+
+## Open items
+
+| ID | Item | Note | Priority | Status | Remark |
+|---|---|---|---|---|---|
+| O1 | Reset in the middle of an operation, then normal operation again | not covered by `ecc_secded` tests yet | P1 | Not started | |
+
+Priority: P0 must, P1 should, P2 could (reset, data path and protocol rules P0, random mix P1, extra measurements P2).
+
+Totals: 10 Done, 0 In progress, 1 Not started.

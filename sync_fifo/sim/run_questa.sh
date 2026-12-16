@@ -3,6 +3,7 @@
 #   ./run_questa.sh [test_name] [extra vsim plusargs, e.g. +NUM_RAND=600]
 #   BUG=1 ./run_questa.sh      dut/bugs/sync_fifo_bug_overflow.sv (write accepted when full)
 #   BUG=2 ./run_questa.sh      dut/bugs/sync_fifo_bug_full.sv (full one entry early)
+#   BUG=3 ./run_questa.sh      dut/bugs/sync_fifo_bug_af.sv (almost_full one entry late)
 #   SEED=123 ./run_questa.sh   fixed seed (default: random)
 set -u
 HERE="$(cd "$(dirname "$0")" && { pwd -W 2>/dev/null || pwd; })"; R="$(cd "$HERE/.." && { pwd -W 2>/dev/null || pwd; })"; T="$R/tb"
@@ -10,7 +11,7 @@ TEST="${1:-sf_demo_test}"; shift || true
 cd "$HERE" && rm -rf work && vlib work > /dev/null
 : > compile.log
 v() { vlog "$@" 2>&1 | tee -a compile.log | grep -E "^\*\* Error" ; true; }
-DUT="$R/dut/sync_fifo.sv"; [ "${BUG:-0}" = 1 ] && DUT="$R/dut/bugs/sync_fifo_bug_overflow.sv"; [ "${BUG:-0}" = 2 ] && DUT="$R/dut/bugs/sync_fifo_bug_full.sv"
+DUT="$R/dut/sync_fifo.sv"; [ "${BUG:-0}" = 1 ] && DUT="$R/dut/bugs/sync_fifo_bug_overflow.sv"; [ "${BUG:-0}" = 2 ] && DUT="$R/dut/bugs/sync_fifo_bug_full.sv"; [ "${BUG:-0}" = 3 ] && DUT="$R/dut/bugs/sync_fifo_bug_af.sv"
 v -sv "$DUT"
 v "$R/inf/clk_rst_if.sv"
 v "$R/inf/fifo_if.sv"
@@ -25,7 +26,8 @@ v "+incdir+$T/tst" "$T/tst/sf_test_pkg.svh"
 v -sv "$T/env/top.sv"
 grep -q "^\*\* Error" compile.log && { echo "COMPILE FAILED, see compile.log"; exit 1; }
 vopt +acc top -o vopt_top > /dev/null 2>&1
-vsim -c -coverage -sv_seed "${SEED:-random}" vopt_top -do cov.do "+UVM_TESTNAME=$TEST" "$@" 2>&1 | tee run.log
+DO="cov.do"; [ "${WAVE:-0}" = 1 ] && DO="wave.do"   # WAVE=1 logs all signals to vsim.wlf
+vsim -c -coverage -sv_seed "${SEED:-random}" vopt_top -do "$DO" "+UVM_TESTNAME=$TEST" "$@" 2>&1 | tee run.log
 echo "---- summary ($TEST)"
-grep -E "summary|cg_fifo=|UVM_(WARNING|ERROR|FATAL) :" run.log | sed 's|.*\] ||'
+grep -E "CHECKPOINT|summary|cg_fifo=|UVM_(WARNING|ERROR|FATAL) :" run.log | sed 's|.*\] ||'
 echo "simulator errors (assertion failures): $(grep -c "^# \*\* Error" run.log)"

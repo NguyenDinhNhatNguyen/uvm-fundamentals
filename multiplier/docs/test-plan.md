@@ -4,21 +4,21 @@ The rules M1 to M4 are in [spec.md](spec.md). One test, `mu_demo_test`, runs a d
 
 ## Checks
 
-| Check | Where | Rules |
-|---|---|---|
-| `out_valid` equals the model (the operation accepted 3 clocks earlier) | scoreboard | M1, M2, M4 |
-| `p` equals the product computed in a 64 bit variable from the sign extended operands, while `out_valid` is 1 | scoreboard, `RESULT` lines | M3 |
-| `out_valid` is `in_valid` delayed by 3 clocks, in both directions | SVA `A_LATENCY`, `A_NO_VALID_WITHOUT_INPUT` | M2 |
-| `p` is never X while `out_valid` is 1 | SVA `A_OUTPUT_KNOWN` | M3 |
+| Check | Where | Rules | Priority | Status | Remark |
+|---|---|---|---|---|---|
+| `out_valid` equals the model (the operation accepted 3 clocks earlier) | scoreboard | M1, M2, M4 | P0 | Done | PASS in regression 2026-12-16 |
+| `p` equals the product computed in a 64 bit variable from the sign extended operands, while `out_valid` is 1 | scoreboard, `RESULT` lines | M3 | P0 | Done | PASS in regression 2026-12-16 |
+| `out_valid` is `in_valid` delayed by 3 clocks, in both directions | SVA `A_LATENCY`, `A_NO_VALID_WITHOUT_INPUT` | M2 | P0 | Done | PASS in regression 2026-12-16 |
+| `p` is never X while `out_valid` is 1 | SVA `A_OUTPUT_KNOWN` | M3 | P0 | Done | PASS in regression 2026-12-16 |
 
 ## Directed scenarios
 
-| Id | Scenario | Rules |
-|---|---|---|
-| U1 | All 36 pairs of 0, 1, -1, -32768, 32767, 1234, back to back | M3, M4 |
-| U2 | Signs: all four sign combinations, -300 * -300, -32768 * -32768, 32767 * -32768 | M3 |
-| U3 | Single operations separated by 1 to 4 idle clocks with garbage operands | M2 |
-| U4 | Random operations at valid density 50 and 90 percent | all |
+| Id | Scenario | Rules | Priority | Status | Remark |
+|---|---|---|---|---|---|
+| U1 | All 36 pairs of 0, 1, -1, -32768, 32767, 1234, back to back | M3, M4 | P0 | Done | PASS in regression 2026-12-16 |
+| U2 | Signs: all four sign combinations, -300 * -300, -32768 * -32768, 32767 * -32768 | M3 | P0 | Done | PASS in regression 2026-12-16 |
+| U3 | Single operations separated by 1 to 4 idle clocks with garbage operands | M2 | P0 | Done | PASS in regression 2026-12-16 |
+| U4 | Random operations at valid density 50 and 90 percent | all | P1 | Done | PASS in regression 2026-12-16 |
 
 ## Coverage
 
@@ -40,3 +40,13 @@ Normal run: `UVM_ERROR` 0, simulator errors (assertion failures) 0, coverage 100
 ## Limits
 
 The reset is applied only at the start of the run, so the pipeline flush of rule M1 is not tested.
+
+## Open items
+
+| ID | Item | Note | Priority | Status | Remark |
+|---|---|---|---|---|---|
+| O1 | Reset in the middle of an operation, then normal operation again | not covered by `multiplier` tests yet | P1 | Not started | |
+
+Priority: P0 must, P1 should, P2 could (reset, data path and protocol rules P0, random mix P1, extra measurements P2).
+
+Totals: 8 Done, 0 In progress, 1 Not started.

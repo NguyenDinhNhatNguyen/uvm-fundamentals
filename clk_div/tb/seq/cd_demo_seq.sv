@@ -34,20 +34,37 @@ class cd_demo_seq extends uvm_sequence #(cd_tlm);
     run(n);
   endtask
 
+  int unsigned cp_n, cp_err;
+
+  // [CHECKPOINT] line for the phase that just ended: PASS when no UVM_ERROR was reported during it.
+  // The scoreboard can report an error a few clocks after the stimulus, so it may land in the next phase.
+  function void cp_log(string what);
+    uvm_report_server rs = uvm_report_server::get_server();
+    int unsigned      e  = rs.get_severity_count(UVM_ERROR);
+    cp_n++;
+    `uvm_info("CHECKPOINT", $sformatf("%0d. %s ... %s", cp_n, what, e == cp_err ? "PASS" : "FAIL"), UVM_NONE)
+    cp_err = e;
+  endfunction
+
   task body;
     bit [7:0] big[6] = '{8'd33, 8'd64, 8'd127, 8'd128, 8'd200, 8'd255};
 
     run(20);
     // U1: reset value, ratio 2
+    cp_log("U1: reset value, ratio 2");
     // U2: ratios 0 to 20, three periods each
     for (int d = 0; d <= 20; d++) wr(d, 4 * ((d < 2) ? 2 : d) + 8);
+    cp_log("U2: ratios 0 to 20, three periods each");
     // U3: large ratios
     foreach (big[i]) wr(big[i], 3 * big[i] + 6);
+    cp_log("U3: large ratios");
     // U4: writes in the middle of a phase, even and odd ratios
     wr(7, 4); wr(8, 5); wr(9, 3); wr(4, 1); wr(5, 0); wr(6, 0); wr(3, 11); wr(2, 7); wr(15, 20); wr(16, 9); wr(11, 30);
+    cp_log("U4: writes in the middle of a phase, even and odd ratios");
     // U5: reset in the middle of a run, then a ratio
     wr(13, 9); do_rst(); run(12);
     wr(10, 6); do_rst(); run(9); wr(7, 40);
+    cp_log("U5: reset in the middle of a run, then a ratio");
     // U6: random writes
     repeat (num_rand) begin
       int unsigned r = $urandom_range(99), w;
@@ -59,6 +76,7 @@ class cd_demo_seq extends uvm_sequence #(cd_tlm);
       else                         wr(d, w);
     end
     run(30);
+    cp_log("U6: random writes");
   endtask
 
 endclass

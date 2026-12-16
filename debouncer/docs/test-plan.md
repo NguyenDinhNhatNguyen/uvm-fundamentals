@@ -4,25 +4,25 @@ The rules B1 to B5 are in [spec.md](spec.md). One test, `db_demo_test`, runs a d
 
 ## Checks
 
-| Check | Where | Rules |
-|---|---|---|
-| `dout`, `rise` and `fall` equal the model at every clock (the model delays `din` by 2 clocks and counts the clocks where it differs from `dout`) | scoreboard, `CLOCK` lines | B1 to B5 |
-| `dout`, `rise` and `fall` are never X after the first reset | SVA `A_KNOWN` | B1 |
-| `rise` is 1 exactly where `dout` goes 0 to 1 | SVA `A_RISE` | B4 |
-| `fall` is 1 exactly where `dout` goes 1 to 0 | SVA `A_FALL` | B4 |
+| Check | Where | Rules | Priority | Status | Remark |
+|---|---|---|---|---|---|
+| `dout`, `rise` and `fall` equal the model at every clock (the model delays `din` by 2 clocks and counts the clocks where it differs from `dout`) | scoreboard, `CLOCK` lines | B1 to B5 | P0 | Done | PASS in regression 2026-12-16 |
+| `dout`, `rise` and `fall` are never X after the first reset | SVA `A_KNOWN` | B1 | P0 | Done | PASS in regression 2026-12-16 |
+| `rise` is 1 exactly where `dout` goes 0 to 1 | SVA `A_RISE` | B4 | P0 | Done | PASS in regression 2026-12-16 |
+| `fall` is 1 exactly where `dout` goes 1 to 0 | SVA `A_FALL` | B4 | P0 | Done | PASS in regression 2026-12-16 |
 
 The two edge assertions skip the two clocks after a reset sample, because `rst` changes at the clock edge. The scoreboard still checks them.
 
 ## Directed scenarios
 
-| Id | Scenario | Rules |
-|---|---|---|
-| U1 | A clean press of 30 clocks and a release | B3, B4 |
-| U2 | High pulses of 1 to 12 clocks from a low level | B3 |
-| U3 | Low pulses of 1 to 12 clocks from a high level | B3 |
-| U4 | Bounces (random toggling for 10 and 20 clocks) and then a stable level | B3 |
-| U5 | Reset while counting, and while `dout` is 1, with `din` kept high | B1, B5 |
-| U6 | Random segments of constant `din` (length 1 to 40), random reset | all |
+| Id | Scenario | Rules | Priority | Status | Remark |
+|---|---|---|---|---|---|
+| U1 | A clean press of 30 clocks and a release | B3, B4 | P0 | Done | PASS in regression 2026-12-16 |
+| U2 | High pulses of 1 to 12 clocks from a low level | B3 | P0 | Done | PASS in regression 2026-12-16 |
+| U3 | Low pulses of 1 to 12 clocks from a high level | B3 | P0 | Done | PASS in regression 2026-12-16 |
+| U4 | Bounces (random toggling for 10 and 20 clocks) and then a stable level | B3 | P0 | Done | PASS in regression 2026-12-16 |
+| U5 | Reset while counting, and while `dout` is 1, with `din` kept high | B1, B5 | P0 | Done | PASS in regression 2026-12-16 |
+| U6 | Random segments of constant `din` (length 1 to 40), random reset | all | P0 | Done | PASS in regression 2026-12-16 |
 
 ## Coverage
 
@@ -42,3 +42,7 @@ The two edge assertions skip the two clocks after a reset sample, because `rst` 
 ## Pass criteria
 
 Normal run: `UVM_ERROR` 0, simulator errors (assertion failures) 0, coverage 100 percent. Bug runs: `UVM_ERROR` above 0.
+
+Priority: P0 must, P1 should, P2 could (reset, data path and protocol rules P0, random mix P1, extra measurements P2).
+
+Totals: 10 Done, 0 In progress, 0 Not started.

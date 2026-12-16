@@ -32,6 +32,18 @@ class ec_demo_seq extends uvm_sequence #(ec_tlm);
     return c;
   endfunction
 
+  int unsigned cp_n, cp_err;
+
+  // [CHECKPOINT] line for the phase that just ended: PASS when no UVM_ERROR was reported during it.
+  // The scoreboard can report an error a few clocks after the stimulus, so it may land in the next phase.
+  function void cp_log(string what);
+    uvm_report_server rs = uvm_report_server::get_server();
+    int unsigned      e  = rs.get_severity_count(UVM_ERROR);
+    cp_n++;
+    `uvm_info("CHECKPOINT", $sformatf("%0d. %s ... %s", cp_n, what, e == cp_err ? "PASS" : "FAIL"), UVM_NONE)
+    cp_err = e;
+  endfunction
+
   task body;
     bit [31:0]   pat[3] = '{32'h00000000, 32'hFFFFFFFF, 32'hA5C3_5A3C};
     bit [31:0]   dd;
@@ -43,21 +55,26 @@ class ec_demo_seq extends uvm_sequence #(ec_tlm);
     foreach (pat[i]) enc(pat[i]);
     for (int k = 0; k < 32; k++) enc(32'h1 << k);
     idle(2);
+    cp_log("U1: encode of corner and walking patterns");
     // U2: decode without error
     foreach (pat[i]) dec(flip(pat[i], -1, -1));
     for (int k = 0; k < 32; k++) dec(flip(32'h1 << k, -1, -1));
     idle(2);
+    cp_log("U2: decode without error");
     // U3: every single bit flip, all 39 indexes, three patterns
     foreach (pat[i]) for (int p = 0; p < 39; p++) dec(flip(pat[i], p, -1));
     idle(2);
+    cp_log("U3: every single bit flip, all 39 indexes, three patterns");
     // U4: every pair of flipped bits
     for (int p = 0; p < 39; p++) for (int q = p + 1; q < 39; q++) dec(flip(32'h5A5A_C3C3, p, q));
     idle(2);
+    cp_log("U4: every pair of flipped bits");
     // U5: single operations separated by idle clocks
     for (int m = 0; m < 4; m++) begin
       if (m[0]) dec(flip($urandom, $urandom_range(38), -1)); else enc($urandom);
       idle(1 + (m % 3));
     end
+    cp_log("U5: single operations separated by idle clocks");
     // U6: random operations, two valid densities
     foreach (dens[ph])
       repeat (num_rand / 2) begin
@@ -74,6 +91,7 @@ class ec_demo_seq extends uvm_sequence #(ec_tlm);
         end else cyc(0, $urandom, $urandom, {$urandom, $urandom});
       end
     idle(6);
+    cp_log("U6: random operations, two valid densities");
   endtask
 
 endclass

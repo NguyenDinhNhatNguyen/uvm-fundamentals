@@ -21,6 +21,18 @@ class al_demo_seq extends uvm_sequence #(al_tlm);
     repeat (n) cyc(0, $urandom, $urandom, $urandom);   // invalid clocks carry garbage operands
   endtask
 
+  int unsigned cp_n, cp_err;
+
+  // [CHECKPOINT] line for the phase that just ended: PASS when no UVM_ERROR was reported during it.
+  // The scoreboard can report an error a few clocks after the stimulus, so it may land in the next phase.
+  function void cp_log(string what);
+    uvm_report_server rs = uvm_report_server::get_server();
+    int unsigned      e  = rs.get_severity_count(UVM_ERROR);
+    cp_n++;
+    `uvm_info("CHECKPOINT", $sformatf("%0d. %s ... %s", cp_n, what, e == cp_err ? "PASS" : "FAIL"), UVM_NONE)
+    cp_err = e;
+  endfunction
+
   task body;
     bit [7:0] corner[5] = '{8'h00, 8'h01, 8'h7F, 8'h80, 8'hFF};
     int unsigned dens[2] = '{50, 90};
@@ -31,14 +43,17 @@ class al_demo_seq extends uvm_sequence #(al_tlm);
       foreach (corner[i]) foreach (corner[j]) cyc(1, o, corner[i], corner[j]);
       idle(3);                                          // U7
     end
+    cp_log("U2, U4, U5, U6: every operation on corner operands, back to back");
     // U3: shift amounts 0 to 7
     for (int o = 5; o <= 6; o++) begin
       for (int s = 0; s < 8; s++) cyc(1, o, 8'hA5, s);
       for (int s = 0; s < 8; s++) cyc(1, o, 8'h81, s);
       idle(2);
     end
+    cp_log("U3: shift amounts 0 to 7");
     // U1: single operations separated by idle clocks
     for (int o = 0; o < 8; o++) begin cyc(1, o, $urandom, $urandom); idle(1 + (o % 3)); end
+    cp_log("U1: single operations separated by idle clocks");
     // U8: random operations, two valid densities
     foreach (dens[ph])
       repeat (num_rand / 2) begin
@@ -46,6 +61,7 @@ class al_demo_seq extends uvm_sequence #(al_tlm);
         else                               cyc(0, $urandom, $urandom, $urandom);
       end
     idle(6);
+    cp_log("U8: random operations, two valid densities");
   endtask
 
 endclass

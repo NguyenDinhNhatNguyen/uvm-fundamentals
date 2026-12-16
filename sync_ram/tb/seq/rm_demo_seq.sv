@@ -21,6 +21,18 @@ class rm_demo_seq extends uvm_sequence #(rm_tlm);
     repeat (n) cyc(0, $urandom, $urandom, 0, $urandom);
   endtask
 
+  int unsigned cp_n, cp_err;
+
+  // [CHECKPOINT] line for the phase that just ended: PASS when no UVM_ERROR was reported during it.
+  // The scoreboard can report an error a few clocks after the stimulus, so it may land in the next phase.
+  function void cp_log(string what);
+    uvm_report_server rs = uvm_report_server::get_server();
+    int unsigned      e  = rs.get_severity_count(UVM_ERROR);
+    cp_n++;
+    `uvm_info("CHECKPOINT", $sformatf("%0d. %s ... %s", cp_n, what, e == cp_err ? "PASS" : "FAIL"), UVM_NONE)
+    cp_err = e;
+  endfunction
+
   task body;
     idle(4);
     // M1, M4, M5: write all addresses with data that depends on the address, corners at the ends
@@ -30,12 +42,14 @@ class rm_demo_seq extends uvm_sequence #(rm_tlm);
     // read all back, back to back
     for (int a = 0; a < 32; a++) cyc(0, 0, 0, 1, a);
     idle(3);
+    cp_log("M1, M4, M5: write all addresses with data that depends on the address, corners at the ends");
     // M3: write new data and read the same address in the same clock (old data), then read again (new data)
     for (int a = 0; a < 32; a++) begin
       cyc(1, a, 8'(~a) ^ 8'h5A, 1, a);
       cyc(0, 0, 0, 1, a);
     end
     idle(3);
+    cp_log("M3: write new data and read the same address in the same clock (old data), then read again (new data)");
     // M4: over-write single addresses and read the neighbours
     for (int a = 0; a < 32; a += 5) begin
       cyc(1, a, 8'hC3, 0, 0);
@@ -44,8 +58,10 @@ class rm_demo_seq extends uvm_sequence #(rm_tlm);
       cyc(0, 0, 0, 1, (a + 1) % 32);
     end
     idle(3);
+    cp_log("M4: over-write single addresses and read the neighbours");
     // M2: single reads with gaps
     for (int a = 0; a < 8; a++) begin cyc(0, 0, 0, 1, 4 * a); idle(a % 3); end
+    cp_log("M2: single reads with gaps");
     // M6: random traffic
     repeat (num_rand) begin
       bit we = ($urandom_range(99) < 50);
@@ -56,6 +72,7 @@ class rm_demo_seq extends uvm_sequence #(rm_tlm);
       cyc(we, wa, $urandom, re, ra);
     end
     idle(6);
+    cp_log("M6: random traffic");
   endtask
 
 endclass

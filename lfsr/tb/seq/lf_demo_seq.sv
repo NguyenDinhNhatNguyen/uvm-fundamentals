@@ -34,6 +34,18 @@ class lf_demo_seq extends uvm_sequence #(lf_tlm);
     repeat (n) cyc(0, $urandom, 0, tp);
   endtask
 
+  int unsigned cp_n, cp_err;
+
+  // [CHECKPOINT] line for the phase that just ended: PASS when no UVM_ERROR was reported during it.
+  // The scoreboard can report an error a few clocks after the stimulus, so it may land in the next phase.
+  function void cp_log(string what);
+    uvm_report_server rs = uvm_report_server::get_server();
+    int unsigned      e  = rs.get_severity_count(UVM_ERROR);
+    cp_n++;
+    `uvm_info("CHECKPOINT", $sformatf("%0d. %s ... %s", cp_n, what, e == cp_err ? "PASS" : "FAIL"), UVM_NONE)
+    cp_err = e;
+  endfunction
+
   task body;
     bit [15:0] seeds[4] = '{16'hACE1, 16'hFFFF, 16'h0001, 16'h8000};
     bit [15:0] polys[3] = '{16'hD008, 16'h0001, 16'hFFFF};
@@ -41,15 +53,20 @@ class lf_demo_seq extends uvm_sequence #(lf_tlm);
     hold(3, POLY);
     // U1: reset value, then 20 steps
     steps(20, POLY);
+    cp_log("U1: reset value, then 20 steps");
     // U2: hold
     hold(5, POLY);
+    cp_log("U2: hold");
     // U3: loads
     foreach (seeds[i]) begin cyc(1, seeds[i], 0, POLY); steps(8, POLY); hold(2, POLY); end
+    cp_log("U3: loads");
     // U4: seed 0
     cyc(1, 16'h0000, 0, POLY); steps(4, POLY);
+    cp_log("U4: seed 0");
     // U5: load and en in the same clock
     cyc(1, 16'h1234, 1, POLY); steps(4, POLY);
     cyc(1, 16'h0000, 1, POLY); steps(2, POLY);
+    cp_log("U5: load and en in the same clock");
     // U6: reset in the middle of a run, with load and en set
     steps(5, POLY);
     cyc(1, 16'h4321, 1, POLY);
@@ -58,15 +75,19 @@ class lf_demo_seq extends uvm_sequence #(lf_tlm);
     cyc(0, 16'h0000, 1, POLY);
     do_rst();
     hold(2, POLY);
+    cp_log("U6: reset in the middle of a run, with load and en set");
     // U7: a full period
     cyc(1, 16'h0001, 0, POLY);
     steps(65540, POLY);
+    cp_log("U7: a full period");
     // U8: zero taps, the register drains to 0
     cyc(1, 16'h8001, 0, 16'h0000);
     steps(20, 16'h0000);
     hold(3, 16'h0000);
+    cp_log("U8: zero taps, the register drains to 0");
     // U9: other tap masks
     foreach (polys[i]) begin cyc(1, 16'hACE1, 0, polys[i]); steps(40, polys[i]); end
+    cp_log("U9: other tap masks");
     // U10: random clocks
     begin
       bit [15:0] tp = POLY;
@@ -82,6 +103,7 @@ class lf_demo_seq extends uvm_sequence #(lf_tlm);
       end
     end
     hold(6, POLY);
+    cp_log("U10: random clocks");
   endtask
 
 endclass

@@ -4,23 +4,23 @@ The rules C1 to C5 are in [spec.md](spec.md). One test, `cd_demo_test`, runs a d
 
 ## Checks
 
-| Check | Where | Rules |
-|---|---|---|
-| `clk_out` equals the model at every clock edge (the model has the ratio register, a counter and the two flops of the odd ratio) | scoreboard, `EDGE` lines | C1 to C3 |
-| Rising edge to rising edge is exactly 2 * D clock edges, from the second rising edge after a restart. A measurement independent of the model | scoreboard, `PERIOD` | C4 |
-| High time is exactly D clock edges (half clocks) | scoreboard, `HIGH TIME` | C4 |
-| `clk_out` is never X after the first reset | SVA `A_KNOWN` | C1 |
+| Check | Where | Rules | Priority | Status | Remark |
+|---|---|---|---|---|---|
+| `clk_out` equals the model at every clock edge (the model has the ratio register, a counter and the two flops of the odd ratio) | scoreboard, `EDGE` lines | C1 to C3 | P0 | Done | PASS in regression 2026-12-16 |
+| Rising edge to rising edge is exactly 2 * D clock edges, from the second rising edge after a restart. A measurement independent of the model | scoreboard, `PERIOD` | C4 | P2 | Done | PASS in regression 2026-12-16 |
+| High time is exactly D clock edges (half clocks) | scoreboard, `HIGH TIME` | C4 | P0 | Done | PASS in regression 2026-12-16 |
+| `clk_out` is never X after the first reset | SVA `A_KNOWN` | C1 | P0 | Done | PASS in regression 2026-12-16 |
 
 ## Directed scenarios
 
-| Id | Scenario | Rules |
-|---|---|---|
-| U1 | Reset value, ratio 2 | C1 |
-| U2 | Ratios 0 to 20, each runs at least 4 periods | C2, C4 |
-| U3 | Large ratios 33, 64, 127, 128, 200, 255 | C4 |
-| U4 | Writes in the middle of a phase, odd to even, even to odd, back to back writes | C3, C5 |
-| U5 | Reset in the middle of a run | C1 |
-| U6 | Random writes: ratio, wait, random reset | all |
+| Id | Scenario | Rules | Priority | Status | Remark |
+|---|---|---|---|---|---|
+| U1 | Reset value, ratio 2 | C1 | P0 | Done | PASS in regression 2026-12-16 |
+| U2 | Ratios 0 to 20, each runs at least 4 periods | C2, C4 | P0 | Done | PASS in regression 2026-12-16 |
+| U3 | Large ratios 33, 64, 127, 128, 200, 255 | C4 | P0 | Done | PASS in regression 2026-12-16 |
+| U4 | Writes in the middle of a phase, odd to even, even to odd, back to back writes | C3, C5 | P0 | Done | PASS in regression 2026-12-16 |
+| U5 | Reset in the middle of a run | C1 | P0 | Done | PASS in regression 2026-12-16 |
+| U6 | Random writes: ratio, wait, random reset | all | P0 | Done | PASS in regression 2026-12-16 |
 
 ## Coverage
 
@@ -40,3 +40,7 @@ The rules C1 to C5 are in [spec.md](spec.md). One test, `cd_demo_test`, runs a d
 ## Pass criteria
 
 Normal run: `UVM_ERROR` 0, simulator errors (assertion failures) 0, coverage 100 percent. Bug runs: `UVM_ERROR` above 0.
+
+Priority: P0 must, P1 should, P2 could (reset, data path and protocol rules P0, random mix P1, extra measurements P2).
+
+Totals: 10 Done, 0 In progress, 0 Not started.

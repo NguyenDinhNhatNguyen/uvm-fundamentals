@@ -29,6 +29,18 @@ class cr_demo_seq extends uvm_sequence #(cr_tlm);
     end
   endtask
 
+  int unsigned cp_n, cp_err;
+
+  // [CHECKPOINT] line for the phase that just ended: PASS when no UVM_ERROR was reported during it.
+  // The scoreboard can report an error a few clocks after the stimulus, so it may land in the next phase.
+  function void cp_log(string what);
+    uvm_report_server rs = uvm_report_server::get_server();
+    int unsigned      e  = rs.get_severity_count(UVM_ERROR);
+    cp_n++;
+    `uvm_info("CHECKPOINT", $sformatf("%0d. %s ... %s", cp_n, what, e == cp_err ? "PASS" : "FAIL"), UVM_NONE)
+    cp_err = e;
+  endfunction
+
   task body;
     bit [7:0] std[9]    = '{8'h31, 8'h32, 8'h33, 8'h34, 8'h35, 8'h36, 8'h37, 8'h38, 8'h39};
     bit [7:0] corner[6] = '{8'h00, 8'hFF, 8'h55, 8'hAA, 8'h01, 8'h80};
@@ -38,8 +50,10 @@ class cr_demo_seq extends uvm_sequence #(cr_tlm);
     // K2: the standard vector, back to back, and again with gaps
     m = std;  msg(m, 0);  idle(3);
     m = std;  msg(m, 2);  idle(3);
+    cp_log("K2: the standard vector, back to back, and again with gaps");
     // K4: corner bytes
     m = corner;  msg(m, 0);  idle(3);
+    cp_log("K4: corner bytes");
     // K6: start alone clears the CRC, K5: start together with the first byte restarts it
     cyc(0, 1, 8'hAB); cyc(0, 1, 8'hCD); idle(2);          // continue after a message with no start
     cyc(1, 0, $urandom); idle(2);                          // start alone
@@ -49,6 +63,7 @@ class cr_demo_seq extends uvm_sequence #(cr_tlm);
     m = new[1];  m[0] = 8'hFF;  msg(m, 0);  idle(2);
     m = new[3];  foreach (m[i]) m[i] = $urandom;  msg(m, 0);  idle(2);
     m = new[16]; foreach (m[i]) m[i] = $urandom;  msg(m, 0);  idle(2);
+    cp_log("K6: start alone clears the CRC, K5: start together with the first byte restarts it");
     // K9: gaps of 0 to 4 clocks
     for (int g = 0; g <= 4; g++) begin
       m = new[5];
@@ -56,6 +71,7 @@ class cr_demo_seq extends uvm_sequence #(cr_tlm);
       msg(m, g);
       idle(2);
     end
+    cp_log("K9: gaps of 0 to 4 clocks");
     // K3: random messages
     repeat (num_rand) begin
       m = new[$urandom_range(1, 16)];
@@ -65,6 +81,7 @@ class cr_demo_seq extends uvm_sequence #(cr_tlm);
       idle($urandom_range(4));
     end
     idle(6);
+    cp_log("K3: random messages");
   endtask
 
 endclass
