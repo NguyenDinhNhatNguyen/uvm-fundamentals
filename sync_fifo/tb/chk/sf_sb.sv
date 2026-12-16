@@ -9,7 +9,7 @@ class sf_sb extends uvm_scoreboard;
   sf_cfg           cfg;
   bit [7:0]        q[$];
   bit              prev_ovf_exp, prev_unf_exp;
-  int unsigned     n_wr, n_rd, n_rd_ok, n_rd_bad, n_flag_err, n_drop_wr, n_drop_rd;
+  int unsigned     n_wr, n_rd, n_rd_ok, n_rd_bad, n_flag_err, n_drop_wr, n_drop_rd, n_rst;
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
@@ -33,6 +33,18 @@ class sf_sb extends uvm_scoreboard;
     bit do_rd = c.rd_en && (size > 0);
     bit [7:0] exp;
 
+    // R1: a reset empties the FIFO and clears the pulses
+    if (c.rst) begin
+      if (q.size() || prev_ovf_exp || prev_unf_exp) begin
+        n_rst++;
+        `uvm_info(get_name(), $sformatf("RESET with %0d words stored, model emptied", q.size()), UVM_NONE)
+      end
+      q.delete();
+      prev_ovf_exp = 0;
+      prev_unf_exp = 0;
+      return;
+    end
+
     // flags and count before this clock edge
     if (c.count !== size)
       flag_error($sformatf("count: EXPECTED %0d ACTUAL %0d", size, c.count));
@@ -40,6 +52,10 @@ class sf_sb extends uvm_scoreboard;
       flag_error($sformatf("full: EXPECTED %0b ACTUAL %0b (model size %0d)", size == cfg.depth, c.full, size));
     if (c.empty !== (size == 0))
       flag_error($sformatf("empty: EXPECTED %0b ACTUAL %0b (model size %0d)", size == 0, c.empty, size));
+    if (c.almost_full !== (size >= cfg.af_level))
+      flag_error($sformatf("almost_full: EXPECTED %0b ACTUAL %0b (model size %0d)", size >= cfg.af_level, c.almost_full, size));
+    if (c.almost_empty !== (size <= cfg.ae_level))
+      flag_error($sformatf("almost_empty: EXPECTED %0b ACTUAL %0b (model size %0d)", size <= cfg.ae_level, c.almost_empty, size));
     // overflow and underflow pulses follow the dropped access of the previous clock
     if (c.overflow !== prev_ovf_exp)
       flag_error($sformatf("overflow: EXPECTED %0b ACTUAL %0b", prev_ovf_exp, c.overflow));
@@ -81,8 +97,8 @@ class sf_sb extends uvm_scoreboard;
   endfunction
 
   function void report_phase(uvm_phase phase);
-    `uvm_info(get_name(), $sformatf("summary: writes=%0d reads=%0d read_matched=%0d read_mismatched=%0d dropped_writes=%0d ignored_reads=%0d flag_errors=%0d",
-              n_wr, n_rd, n_rd_ok, n_rd_bad, n_drop_wr, n_drop_rd, n_flag_err), UVM_NONE)
+    `uvm_info(get_name(), $sformatf("summary: writes=%0d reads=%0d read_matched=%0d read_mismatched=%0d dropped_writes=%0d ignored_reads=%0d flag_errors=%0d resets_with_data=%0d",
+              n_wr, n_rd, n_rd_ok, n_rd_bad, n_drop_wr, n_drop_rd, n_flag_err, n_rst), UVM_NONE)
   endfunction
 
 endclass

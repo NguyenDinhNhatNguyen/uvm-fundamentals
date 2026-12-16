@@ -8,6 +8,8 @@ This block was written for this repository. The specification below was written 
 |---|---|---|---|
 | `DATA_W` | parameter | | Data width, default 8 |
 | `DEPTH` | parameter | | Number of entries, a power of 2, default 16 |
+| `AF_LEVEL` | parameter | | `almost_full` threshold, default `DEPTH - 2` |
+| `AE_LEVEL` | parameter | | `almost_empty` threshold, default 2 |
 | `clk` | input | 1 | Clock, all logic on the rising edge |
 | `rst` | input | 1 | Synchronous reset, active high |
 | `wr_en` | input | 1 | Write request |
@@ -16,6 +18,8 @@ This block was written for this repository. The specification below was written 
 | `rd_data` | output | `DATA_W` | Head of the queue (first-word fall-through), meaningful when `empty` is 0 |
 | `full` | output | 1 | 1 when `count == DEPTH` |
 | `empty` | output | 1 | 1 when `count == 0` |
+| `almost_full` | output | 1 | 1 when `count >= AF_LEVEL` |
+| `almost_empty` | output | 1 | 1 when `count <= AE_LEVEL` |
 | `count` | output | `$clog2(DEPTH)+1` | Number of stored entries |
 | `overflow` | output | 1 | 1 clock pulse, one clock after a `wr_en` while `full` |
 | `underflow` | output | 1 | 1 clock pulse, one clock after a `rd_en` while `empty` |
@@ -24,7 +28,7 @@ This block was written for this repository. The specification below was written 
 
 | Rule | Description |
 |---|---|
-| R1 | After reset `count = 0`, `empty = 1`, `full = 0`, `overflow = 0`, `underflow = 0` |
+| R1 | After reset `count = 0`, `empty = 1`, `full = 0`, `overflow = 0`, `underflow = 0`. This holds for a reset at any time, also with data stored, and the stored data is lost |
 | R2 | A write is accepted when `wr_en = 1` and `full = 0` before the clock edge. The data is stored at the tail |
 | R3 | A read is accepted when `rd_en = 1` and `empty = 0` before the clock edge. `rd_data` before the edge is the popped value |
 | R4 | Data comes out in the order it went in (first in, first out) |
@@ -33,3 +37,5 @@ This block was written for this repository. The specification below was written 
 | R7 | When both a write and a read are accepted in the same clock, `count` does not change |
 | R8 | `count` is never above `DEPTH`. `full` and `empty` are never both 1 |
 | R9 | A dropped write sets `overflow` for one clock in the next clock. A dropped read sets `underflow` the same way |
+| R10 | `almost_full` is 1 exactly when `count >= AF_LEVEL`. It is combinational from `count`, like `full` |
+| R11 | `almost_empty` is 1 exactly when `count <= AE_LEVEL`. It is combinational from `count`, like `empty` |

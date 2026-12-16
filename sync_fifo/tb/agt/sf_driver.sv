@@ -1,4 +1,4 @@
-// Resets the DUT, then drives wr_en, wr_data and rd_en for one clock per item.
+// Resets the DUT, then drives wr_en, wr_data and rd_en for one clock per item, or a 3 clock reset when do_rst is set.
 class sf_driver extends uvm_driver #(sf_tlm);
 
   `uvm_component_utils(sf_driver)
@@ -28,9 +28,19 @@ class sf_driver extends uvm_driver #(sf_tlm);
       seq_item_port.get_next_item(req);
       @(posedge vif.clk);
       n_cyc++;
-      vif.wr_en   <= req.wr_en;
-      vif.rd_en   <= req.rd_en;
-      vif.wr_data <= req.wr_data;
+      if (req.do_rst) begin
+        vif.wr_en <= 0;
+        vif.rd_en <= 0;
+        // rst changes 1 ns after the clock edge, so the DUT and the monitor see it at the same edge
+        #1ns clk_rst_vif.rst = 1;
+        repeat (3) @(posedge vif.clk);
+        #1ns clk_rst_vif.rst = 0;
+      end
+      else begin
+        vif.wr_en   <= req.wr_en;
+        vif.rd_en   <= req.rd_en;
+        vif.wr_data <= req.wr_data;
+      end
       seq_item_port.item_done();
     end
   endtask

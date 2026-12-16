@@ -1,7 +1,9 @@
 // Synchronous FIFO, first-word fall-through read. See docs/spec.md.
 module sync_fifo #(
-  parameter DATA_W = 8,
-  parameter DEPTH  = 16    // power of 2
+  parameter int DATA_W = 8,
+  parameter int DEPTH  = 16,   // power of 2
+  parameter int AF_LEVEL = DEPTH - 2,   // almost_full when count >= AF_LEVEL
+  parameter int AE_LEVEL = 2            // almost_empty when count <= AE_LEVEL
 ) (
   input  logic                       clk,
   input  logic                       rst,        // synchronous, active high
@@ -11,19 +13,23 @@ module sync_fifo #(
   output logic [DATA_W-1:0]          rd_data,
   output logic                       full,
   output logic                       empty,
+  output logic                       almost_full,
+  output logic                       almost_empty,
   output logic [$clog2(DEPTH):0]     count,
   output logic                       overflow,   // pulse after a dropped write
   output logic                       underflow   // pulse after a dropped read
 );
 
-  localparam AW = $clog2(DEPTH);
+  localparam int AW = $clog2(DEPTH);
 
-  logic [DATA_W-1:0] mem [0:DEPTH-1];
+  logic [DATA_W-1:0] mem [DEPTH];
   logic [AW-1:0]     wptr, rptr;
   logic [AW:0]       cnt;
 
   assign full    = (cnt == DEPTH-1);   // BUG: full one entry early
   assign empty   = (cnt == 0);
+  assign almost_full  = (cnt >= AF_LEVEL);
+  assign almost_empty = (cnt <= AE_LEVEL);
   assign count   = cnt;
   assign rd_data = mem[rptr];
 

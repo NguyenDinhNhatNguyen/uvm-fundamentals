@@ -9,5 +9,10 @@ package sf_test_pkg;
    `include "uvm_macros.svh"
    `include "sf_base_test.sv"
    `include "sf_demo_test.sv"
+   `include "sf_smoke_test.sv"
+   `include "sf_full_empty_test.sv"
+   `include "sf_simul_rw_test.sv"
+   `include "sf_reset_test.sv"
+   `include "sf_rand_test.sv"
 
 endpackage

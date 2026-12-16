@@ -1,6 +1,6 @@
 //***************************************************************************************************************
 // Top level module: DUT, interface and virtual interface handles in the config db.
-// DEPTH and DATA_W of fifo_if default to 16 and 8, the same as the DUT instance below.
+// fifo_if, the DUT and sf_cfg use the same DATA_W, DEPTH, AF_LEVEL and AE_LEVEL.
 //***************************************************************************************************************
 `timescale 1ns/1ps
 
@@ -15,9 +15,9 @@ module top;
   wire rst;
 
   clk_rst_if clk_rst_if0(.clk(clk), .rst(rst));
-  fifo_if    fifo_if0(.clk(clk), .rst(rst));
+  fifo_if    #(.DATA_W(8), .DEPTH(16), .AF_LEVEL(14), .AE_LEVEL(2)) fifo_if0(.clk(clk), .rst(rst));
 
-  sync_fifo #(.DATA_W(8), .DEPTH(16)) dut0 (
+  sync_fifo #(.DATA_W(8), .DEPTH(16), .AF_LEVEL(14), .AE_LEVEL(2)) dut0 (
     .clk       (clk),
     .rst       (rst),
     .wr_en     (fifo_if0.wr_en),
@@ -26,6 +26,8 @@ module top;
     .rd_data   (fifo_if0.rd_data),
     .full      (fifo_if0.full),
     .empty     (fifo_if0.empty),
+    .almost_full  (fifo_if0.almost_full),
+    .almost_empty (fifo_if0.almost_empty),
     .count     (fifo_if0.count),
     .overflow  (fifo_if0.overflow),
     .underflow (fifo_if0.underflow)

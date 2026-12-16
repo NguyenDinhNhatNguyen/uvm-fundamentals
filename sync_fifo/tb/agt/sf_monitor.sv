@@ -21,8 +21,13 @@ class sf_monitor extends uvm_monitor;
     sf_cycle c;
     forever begin
       @(posedge vif.clk);
-      // skip reset and the time before the first reset
-      if (vif.rst === 1'b0 && !$isunknown(vif.count)) begin
+      // reset clocks are sent with c.rst set so the model can restart; the time before the first reset is skipped
+      if (vif.rst === 1'b1) begin
+        c = sf_cycle::type_id::create("c");
+        c.rst = 1;
+        cyc_ap.write(c);
+      end
+      else if (vif.rst === 1'b0 && !$isunknown(vif.count)) begin
         c = sf_cycle::type_id::create("c");
         c.wr_en     = vif.wr_en;
         c.rd_en     = vif.rd_en;
@@ -31,6 +36,8 @@ class sf_monitor extends uvm_monitor;
         c.rd_data_known = !$isunknown(vif.rd_data);
         c.full      = vif.full;
         c.empty     = vif.empty;
+        c.almost_full  = vif.almost_full;
+        c.almost_empty = vif.almost_empty;
         c.count     = vif.count;
         c.overflow  = vif.overflow;
         c.underflow = vif.underflow;

@@ -1,9 +1,10 @@
 //***************************************************************************************************************
-// Interface of sync_fifo with the assertions for rules R1 to R9 of docs/spec.md
+// Interface of sync_fifo with the assertions for rules R1 to R11 of docs/spec.md
 //***************************************************************************************************************
 `timescale 1ns/1ps
 
-interface fifo_if #(parameter int DATA_W = 8, parameter int DEPTH = 16) (input logic clk, input logic rst);
+interface fifo_if #(parameter int DATA_W = 8, parameter int DEPTH = 16, parameter int AF_LEVEL = 14, parameter int AE_LEVEL = 2)
+                (input logic clk, input logic rst);
 
   logic [DATA_W-1:0]         wr_data;
   logic                      wr_en;
@@ -11,6 +12,8 @@ interface fifo_if #(parameter int DATA_W = 8, parameter int DEPTH = 16) (input l
   wire  [DATA_W-1:0]         rd_data;
   wire                       full;
   wire                       empty;
+  wire                       almost_full;
+  wire                       almost_empty;
   wire  [$clog2(DEPTH):0]    count;
   wire                       overflow;
   wire                       underflow;
@@ -61,6 +64,14 @@ interface fifo_if #(parameter int DATA_W = 8, parameter int DEPTH = 16) (input l
     underflow == $past(rd_en && empty))
     else $error("A_UNDERFLOW_PULSE: underflow does not follow a dropped read");
 
+  // R10, R11
+  A_AF_EQ: assert property (@(posedge clk) disable iff (rst || $isunknown(count)) almost_full == (count >= AF_LEVEL))
+    else $error("A_AF_EQ: almost_full does not match count >= AF_LEVEL");
+  A_AE_EQ: assert property (@(posedge clk) disable iff (rst || $isunknown(count)) almost_empty == (count <= AE_LEVEL))
+    else $error("A_AE_EQ: almost_empty does not match count <= AE_LEVEL");
+
+  C_AF_RISE:   cover property (@(posedge clk) disable iff (rst) $rose(almost_full));
+  C_AE_FALL:   cover property (@(posedge clk) disable iff (rst) $fell(almost_empty));
   C_FULL:      cover property (@(posedge clk) full);
   C_EMPTY:     cover property (@(posedge clk) empty);
   C_OVERFLOW:  cover property (@(posedge clk) overflow);

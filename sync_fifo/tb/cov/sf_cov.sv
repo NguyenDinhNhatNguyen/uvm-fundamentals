@@ -27,6 +27,13 @@ class sf_cov extends uvm_component;
     cx_op_level: cross cp_op, cp_level;
     cp_overflow:  coverpoint ovf { bins hit = {1}; }
     cp_underflow: coverpoint unf { bins hit = {1}; }
+    // levels on both sides of AF_LEVEL = 14 and AE_LEVEL = 2
+    cp_thresh: coverpoint level {
+      bins ae_in  = {2};
+      bins ae_out = {3};
+      bins af_out = {13};
+      bins af_in  = {14};
+    }
     cp_wdata: coverpoint wdata {
       bins zero = {8'h00};
       bins ones = {8'hFF};
@@ -42,6 +49,7 @@ class sf_cov extends uvm_component;
   endfunction
 
   function void write(sf_cycle c);
+    if (c.rst) return;
     op    = {c.rd_en, c.wr_en};
     level = c.count;
     ovf   = c.overflow;
