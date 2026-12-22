@@ -21,6 +21,14 @@ class mx_demo_seq extends uvm_sequence #(mx_tlm);
     finish_item(r);
   endtask
 
+  // reset between two requests, the queue is not empty
+  task do_rst();
+    mx_tlm r = mx_tlm::type_id::create("r");
+    start_item(r);
+    r.reset = 1;
+    finish_item(r);
+  endtask
+
   int unsigned cp_n, cp_err;
 
   // [CHECKPOINT] line for the phase that just ended: PASS when no UVM_ERROR was reported during it.
@@ -60,6 +68,14 @@ class mx_demo_seq extends uvm_sequence #(mx_tlm);
       finish_item(r);
     end
     cp_log("X9: random requests");
+    // O1: reset with 1 to 6 words outstanding, then one word on every channel
+    for (int n = 1; n <= 6; n++) begin
+      req(n, $urandom, 30);
+      repeat (n - 1) req($urandom, $urandom, 0);
+      do_rst();
+      for (int ch = 0; ch < 4; ch++) req(ch, $urandom, 0);
+    end
+    cp_log("O1: reset with 1 to 6 words outstanding, then one word on every channel");
   endtask
 
 endclass

@@ -11,6 +11,7 @@ Rule IDs refer to [spec.md](spec.md).
 | R5 | A6 | No grant without a request | requests that drop after one clock | SVA `A_GRANT_NEEDS_REQ`, `ar_sb` | none | P0 | Done | PASS in regression 2026-12-16 |
 | R6 | A7 | No starvation | requester 0 or 3 holds `req` while the others change | `ar_sb` wait counter | none | P0 | Done | PASS in regression 2026-12-16 |
 | R7 | A2 to A4 | Random request patterns | random `req` each clock with random density | all | `cp_nreq`, `cp_grant` | P0 | Done | PASS in regression 2026-12-16 |
+| O1 | A1 | Reset in the middle of an operation, then normal operation again | O1: reset after a grant to each requester, then all four request | `ar_sb` | none | P1 | Done | PASS in regression 2026-12-22. Mutant check: `last` without reset is caught in this step. |
 
 Bug injection:
 
@@ -21,4 +22,4 @@ Bug injection:
 
 Priority: P0 must, P1 should, P2 could (reset, data path and protocol rules P0, random mix P1, extra measurements P2).
 
-Totals: 7 Done, 0 In progress, 0 Not started.
+Totals: 8 Done, 0 In progress, 0 Not started.

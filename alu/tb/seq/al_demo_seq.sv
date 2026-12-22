@@ -21,6 +21,14 @@ class al_demo_seq extends uvm_sequence #(al_tlm);
     repeat (n) cyc(0, $urandom, $urandom, $urandom);   // invalid clocks carry garbage operands
   endtask
 
+  // reset between two clocks of the traffic
+  task do_rst();
+    al_tlm t = al_tlm::type_id::create("t");
+    start_item(t);
+    t.reset = 1;
+    finish_item(t);
+  endtask
+
   int unsigned cp_n, cp_err;
 
   // [CHECKPOINT] line for the phase that just ended: PASS when no UVM_ERROR was reported during it.
@@ -62,6 +70,14 @@ class al_demo_seq extends uvm_sequence #(al_tlm);
       end
     idle(6);
     cp_log("U8: random operations, two valid densities");
+    // O1: reset after 1 to 4 accepted operations, back to back. The last one is withdrawn by the reset
+    for (int n = 2; n <= 5; n++) begin
+      repeat (n) cyc(1, $urandom, $urandom, $urandom);
+      do_rst();
+      repeat (n) cyc(1, $urandom, $urandom, $urandom);
+      idle(4);
+    end
+    cp_log("O1: reset after 1 to 4 accepted operations, then normal operations");
   endtask
 
 endclass

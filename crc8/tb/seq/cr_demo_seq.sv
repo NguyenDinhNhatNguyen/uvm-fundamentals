@@ -29,6 +29,14 @@ class cr_demo_seq extends uvm_sequence #(cr_tlm);
     end
   endtask
 
+  // reset between two clocks of the traffic
+  task do_rst();
+    cr_tlm t = cr_tlm::type_id::create("t");
+    start_item(t);
+    t.reset = 1;
+    finish_item(t);
+  endtask
+
   int unsigned cp_n, cp_err;
 
   // [CHECKPOINT] line for the phase that just ended: PASS when no UVM_ERROR was reported during it.
@@ -82,6 +90,15 @@ class cr_demo_seq extends uvm_sequence #(cr_tlm);
     end
     idle(6);
     cp_log("K3: random messages");
+    // O1: reset in the middle of a message. The byte after the reset has no start, so it continues from CRC 0
+    for (int n = 1; n <= 3; n++) begin
+      cyc(1, 1, $urandom);
+      repeat (n) cyc(0, 1, $urandom);
+      do_rst();
+      cyc(0, 1, $urandom); idle(2);
+      m = std;  msg(m, 0);  idle(3);
+    end
+    cp_log("O1: reset in the middle of a message, then the standard vector");
   endtask
 
 endclass

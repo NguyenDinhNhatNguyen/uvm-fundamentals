@@ -13,6 +13,7 @@ Rule IDs refer to [spec.md](spec.md).
 | X7 | M7 | A waiting word starts within 4 clocks | all | `mx_sb` | none | P0 | Done | PASS in regression 2026-12-16 |
 | X8 | M2, M3 | The driver waits while `q_full` is 1 and no request is lost or doubled | bursts with `idle_clks = 0` | `mx_sb`, SVA `A_NO_REQ_WHEN_FULL` | `cp_gap` zero | P0 | Done | PASS in regression 2026-12-16 |
 | X9 | M2 to M7 | Random traffic with random gaps | random words | all | `cp_gap`, `cp_level` | P1 | Done | PASS in regression 2026-12-16 |
+| O1 | M1 | Reset in the middle of an operation, then normal operation again | O1: reset with 1 to 6 words outstanding, then one word on every channel | `mx_sb` | none | P1 | Done | PASS in regression 2026-12-22. Mutant check: `cnt` without reset is caught in this step. |
 
 Bug injection:
 
@@ -23,4 +24,4 @@ Bug injection:
 
 Priority: P0 must, P1 should, P2 could (reset, data path and protocol rules P0, random mix P1, extra measurements P2).
 
-Totals: 9 Done, 0 In progress, 0 Not started.
+Totals: 10 Done, 0 In progress, 0 Not started.

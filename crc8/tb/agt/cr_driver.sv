@@ -26,6 +26,16 @@ class cr_driver extends uvm_driver #(cr_tlm);
     repeat (2) @(posedge vif.clk);
     forever begin
       seq_item_port.get_next_item(req);
+      if (req.reset) begin   // longer than the pipeline, with in_valid = 0: the latency assertions look back with $past
+        @(negedge vif.clk);
+        clk_rst_vif.rst = 1;
+        vif.start    <= 0;
+        vif.in_valid <= 0;
+        repeat (4) @(negedge vif.clk);
+        clk_rst_vif.rst = 0;
+        seq_item_port.item_done();
+        continue;
+      end
       @(posedge vif.clk);
       n_cyc++;
       `uvm_info(get_name(), $sformatf("STIMULUS clock #%0d: %s", n_cyc, req.convert2string()), UVM_HIGH)

@@ -26,6 +26,15 @@ class al_driver extends uvm_driver #(al_tlm);
     repeat (2) @(posedge vif.clk);
     forever begin
       seq_item_port.get_next_item(req);
+      if (req.reset) begin   // longer than the pipeline, with in_valid = 0: the latency assertions look back with $past
+        @(negedge vif.clk);
+        clk_rst_vif.rst = 1;
+        vif.in_valid <= 0;
+        repeat (4) @(negedge vif.clk);
+        clk_rst_vif.rst = 0;
+        seq_item_port.item_done();
+        continue;
+      end
       @(posedge vif.clk);
       n_cyc++;
       if (req.valid) n_op++;

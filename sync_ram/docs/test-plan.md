@@ -22,8 +22,8 @@ Bug injection:
 
 | ID | Item | Note | Priority | Status | Remark |
 |---|---|---|---|---|---|
-| O1 | Reset in the middle of an operation, then normal operation again | not covered by `sync_ram` tests yet | P1 | Not started | |
+| O1 | Reset in the middle of an operation, then normal operation again | the DUT has no reset port | P1 | N/A | no reset port |
 
 Priority: P0 must, P1 should, P2 could (reset, data path and protocol rules P0, random mix P1, extra measurements P2).
 
-Totals: 6 Done, 0 In progress, 1 Not started.
+Totals: 6 Done, 0 In progress, 0 Not started, 1 N/A.

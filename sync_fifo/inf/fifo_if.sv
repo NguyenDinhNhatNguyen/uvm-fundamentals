@@ -3,7 +3,16 @@
 //***************************************************************************************************************
 `timescale 1ns/1ps
 
-interface fifo_if #(parameter int DATA_W = 8, parameter int DEPTH = 16, parameter int AF_LEVEL = 14, parameter int AE_LEVEL = 2)
+`ifndef SF_DEPTH
+`define SF_DEPTH 16
+`endif
+`ifndef SF_AF
+`define SF_AF 14
+`endif
+`ifndef SF_AE
+`define SF_AE 2
+`endif
+interface fifo_if #(parameter int DATA_W = 8, parameter int DEPTH = `SF_DEPTH, parameter int AF_LEVEL = `SF_AF, parameter int AE_LEVEL = `SF_AE)
                 (input logic clk, input logic rst);
 
   logic [DATA_W-1:0]         wr_data;

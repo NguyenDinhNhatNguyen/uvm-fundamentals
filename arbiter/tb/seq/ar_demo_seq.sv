@@ -18,6 +18,14 @@ class ar_demo_seq extends uvm_sequence #(ar_tlm);
     end
   endtask
 
+  // reset between two clocks of the traffic
+  task do_rst();
+    ar_tlm t = ar_tlm::type_id::create("t");
+    start_item(t);
+    t.reset = 1;
+    finish_item(t);
+  endtask
+
   int unsigned cp_n, cp_err;
 
   // [CHECKPOINT] line for the phase that just ended: PASS when no UVM_ERROR was reported during it.
@@ -64,6 +72,15 @@ class ar_demo_seq extends uvm_sequence #(ar_tlm);
       end
     cyc(4'b0000, 6);
     cp_log("R7: random request patterns in three density phases");
+    // O1: reset after a grant to each requester, then all four request: the first grant goes to requester 0
+    for (int i = 0; i < 4; i++) begin
+      cyc(4'b1 << i, 2);
+      cyc(4'b1111, 1);
+      do_rst();
+      cyc(4'b1111, 6);
+      cyc(4'b0000, 2);
+    end
+    cp_log("O1: reset after a grant to each requester, then all four request");
   endtask
 
 endclass

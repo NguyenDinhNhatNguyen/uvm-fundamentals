@@ -3,6 +3,7 @@ class ar_tlm extends uvm_sequence_item;
 
   `uvm_object_utils(ar_tlm)
 
+  bit       reset;   // 1: reset the DUT for 2 clocks, the other fields are not used
   bit [3:0] req;
 
   function new(string name = "ar_tlm");
@@ -10,7 +11,7 @@ class ar_tlm extends uvm_sequence_item;
   endfunction
 
   function string convert2string();
-    return $sformatf("req=%04b", req);
+    return reset ? "reset" : $sformatf("req=%04b", req);
   endfunction
 
 endclass

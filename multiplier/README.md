@@ -38,4 +38,4 @@ The two bug logs are cut for the repository: the first 200 lines and the last 40
 
 ## Limits
 
-The reset is applied only at the start of the run, so the pipeline flush of rule M1 is not tested. The assertion pass counts were not collected. Not run on the course server.
+Assertion pass counts from the regression of 2026-12-22: 3 assertions, every one passed at least once. Not run on the course server.

@@ -23,6 +23,7 @@ The two edge assertions skip the two clocks after a reset sample, because `rst` 
 | U4 | Bounces (random toggling for 10 and 20 clocks) and then a stable level | B3 | P0 | Done | PASS in regression 2026-12-16 |
 | U5 | Reset while counting, and while `dout` is 1, with `din` kept high | B1, B5 | P0 | Done | PASS in regression 2026-12-16 |
 | U6 | Random segments of constant `din` (length 1 to 40), random reset | all | P0 | Done | PASS in regression 2026-12-16 |
+| U7 | Filter time `N` = 4 (`+define+DB_N=4`), the same directed and random segments | all | P2 | Done | PASS in regression 2026-12-22 |
 
 ## Coverage
 
@@ -45,4 +46,4 @@ Normal run: `UVM_ERROR` 0, simulator errors (assertion failures) 0, coverage 100
 
 Priority: P0 must, P1 should, P2 could (reset, data path and protocol rules P0, random mix P1, extra measurements P2).
 
-Totals: 10 Done, 0 In progress, 0 Not started.
+Totals: 11 Done, 0 In progress, 0 Not started.

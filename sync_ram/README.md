@@ -36,4 +36,4 @@ A run passes when `UVM_ERROR` is 0 and the line `simulator errors (assertion fai
 
 ## Limits
 
-Reads of never written addresses are not checked (rule S6). There is no reset. Only 32 x 8 is tested. The assertion pass counts were not collected.
+Reads of never written addresses are not checked (rule S6). There is no reset. Only 32 x 8 is tested. Assertion pass counts from the regression of 2026-12-22: 1 assertions, every one passed at least once.

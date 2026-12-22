@@ -18,6 +18,7 @@ Rule IDs refer to [spec.md](spec.md).
 | F12 | R10 | `almost_full` at `AF_LEVEL - 1` and `AF_LEVEL`, rising on fill and falling on drain | `sf_full_empty_test` | `sf_sb` flag check, SVA `A_AF_EQ` | `cp_thresh` af_out, af_in, `C_AF_RISE` | P0 | Done | added 2026-12-16 |
 | F13 | R11 | `almost_empty` at `AE_LEVEL` and `AE_LEVEL + 1` | `sf_full_empty_test` | `sf_sb` flag check, SVA `A_AE_EQ` | `cp_thresh` ae_in, ae_out, `C_AE_FALL` | P0 | Done | added 2026-12-16 |
 | F14 | R1 | Reset in the middle of traffic: with words stored, and at full right after a dropped write (no `overflow` pulse after reset). Normal traffic after | `sf_reset_test` | `sf_sb` (model emptied on reset), all SVA | none | P1 | Done | added 2026-12-16 |
+| F15 | R1 to R11 | Second configuration: `DEPTH` 8, `AF_LEVEL` 5, `AE_LEVEL` 3 | `sf_demo_test`, `sf_full_empty_test`, `sf_rand_test` with `+define+SF_DEPTH=8 +define+SF_AF=5 +define+SF_AE=3` | `sf_sb`, all SVA | `sf_cov` bins are written for `DEPTH` 16 | P2 | Done | PASS in regression 2026-12-22 |
 
 Bug injection:
 
@@ -29,6 +30,6 @@ Bug injection:
 
 Priority: P0 must, P1 should, P2 could (reset, data path and protocol rules P0, random mix P1, extra measurements P2).
 
-Totals: 14 Done, 0 In progress, 0 Not started.
+Totals: 15 Done, 0 In progress, 0 Not started.
 
 Tests: `sf_smoke_test` (F2), `sf_full_empty_test` (F3 to F6, F9, F12, F13), `sf_simul_rw_test` (F7, F11), `sf_reset_test` (F14), `sf_rand_test` (F10), `sf_demo_test` (F1 to F11 in one run).

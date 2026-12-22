@@ -13,6 +13,9 @@ class sf_base_test extends uvm_test;
   function void build_phase(uvm_phase phase);
     super.build_phase(phase);
     tb_cfg = sf_cfg::type_id::create("tb_cfg");
+    void'(uvm_config_db #(int unsigned)::get(this, "", "SF_DEPTH", tb_cfg.depth));
+    void'(uvm_config_db #(int unsigned)::get(this, "", "SF_AF", tb_cfg.af_level));
+    void'(uvm_config_db #(int unsigned)::get(this, "", "SF_AE", tb_cfg.ae_level));
     uvm_config_db #(sf_cfg)::set(this, "*", "TB_CONFIG", tb_cfg);
     env_h = sf_env::type_id::create("env", this);
   endfunction

@@ -3,6 +3,7 @@ class mu_tlm extends uvm_sequence_item;
 
   `uvm_object_utils(mu_tlm)
 
+  bit                reset;   // 1: reset the DUT for 4 clocks, the other fields are not used
   bit                valid;
   bit signed [15:0]  a, b;
 
@@ -11,7 +12,7 @@ class mu_tlm extends uvm_sequence_item;
   endfunction
 
   function string convert2string();
-    return $sformatf("valid=%0b a=%0d b=%0d", valid, a, b);
+    return reset ? "reset" : $sformatf("valid=%0b a=%0d b=%0d", valid, a, b);
   endfunction
 
 endclass

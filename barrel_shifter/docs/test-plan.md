@@ -41,8 +41,8 @@ Normal run: `UVM_ERROR` 0, simulator errors (assertion failures) 0, coverage 100
 
 | ID | Item | Note | Priority | Status | Remark |
 |---|---|---|---|---|---|
-| O1 | Reset in the middle of an operation, then normal operation again | not covered by `barrel_shifter` tests yet | P1 | Not started | |
+| O1 | Reset in the middle of an operation, then normal operation again | step "O1: reset after 1 to 4 accepted operations, then normal operations" of `bs_demo_test` | P1 | Done | PASS in regression 2026-12-22. Mutant check: `out_valid` without reset is caught in this step. |
 
 Priority: P0 must, P1 should, P2 could (reset, data path and protocol rules P0, random mix P1, extra measurements P2).
 
-Totals: 8 Done, 0 In progress, 1 Not started.
+Totals: 9 Done, 0 In progress, 0 Not started.

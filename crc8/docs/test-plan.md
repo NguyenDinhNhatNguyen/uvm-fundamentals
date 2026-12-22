@@ -13,6 +13,7 @@ Rule IDs refer to [spec.md](spec.md).
 | K7 | C5 | `crc` holds while idle | gaps inside a message and between messages | `cr_sb`, SVA `A_HOLD` | `cp_gap` | P0 | Done | PASS in regression 2026-12-16 |
 | K8 | C6 | `crc_valid` timing | all | SVA `A_VALID_DELAY` | none | P0 | Done | PASS in regression 2026-12-16 |
 | K9 | C3 | Messages that continue after a gap | gaps of 0 to 4 clocks between bytes | `cr_sb` | `cp_gap` | P0 | Done | PASS in regression 2026-12-16 |
+| O1 | C1 | Reset in the middle of an operation, then normal operation again | O1: reset in the middle of a message, then the standard vector | `cr_sb` | none | P1 | Done | PASS in regression 2026-12-22. Mutant check: `crc` without reset is caught in this step. |
 
 Bug injection:
 
@@ -23,4 +24,4 @@ Bug injection:
 
 Priority: P0 must, P1 should, P2 could (reset, data path and protocol rules P0, random mix P1, extra measurements P2).
 
-Totals: 9 Done, 0 In progress, 0 Not started.
+Totals: 10 Done, 0 In progress, 0 Not started.

@@ -32,6 +32,12 @@ class mx_driver extends uvm_driver #(mx_tlm);
       if (req == null) begin
         vif.in_req = 0;
         @(negedge vif.clk);
+      end else if (req.reset) begin
+        vif.in_req = 0;
+        clk_rst_vif.rst = 1;
+        repeat (2) @(negedge vif.clk);
+        clk_rst_vif.rst = 0;
+        seq_item_port.item_done();
       end else begin
         repeat (req.idle_clks) begin vif.in_req = 0; @(negedge vif.clk); end
         while (vif.q_full === 1'b1) begin vif.in_req = 0; @(negedge vif.clk); end

@@ -28,7 +28,7 @@ UVM testbenches for small open-source IP blocks. Every testbench checks data wit
 
 ## Tools
 
-Tested with Questa 10.2c (local, UVM 1.1d): all IPs, with `./run_all.sh` giving 87 of 87 lines OK in the original repository before the split. Not rerun after the split. Questa 2021.2 was used for UART and SPI only. Not tested with other simulators.
+Tested with Questa 10.2c (local, UVM 1.1d): all IPs, with `./run_all.sh` giving ALL OK in the regression of 2026-12-22 (`NSEED=5`): 137 lines, 110 normal runs PASS and 27 bug runs CAUGHT. Questa 2021.2 was used for UART and SPI only. Not tested with other simulators.
 
 ## Run
 

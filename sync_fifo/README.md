@@ -71,7 +71,7 @@ A checkpoint counts the UVM_ERRORs reported up to the moment the sequence ends i
 
 ## Limits
 
-Only `DEPTH = 16`, `DATA_W = 8`, `AF_LEVEL = 14` and `AE_LEVEL = 2` are tested. The assertion pass counts were not collected.
+Two configurations are tested: `DEPTH` 16 with `AF_LEVEL` 14 and `AE_LEVEL` 2, and `DEPTH` 8 with `AF_LEVEL` 5 and `AE_LEVEL` 3 (`+define+SF_DEPTH=8 +define+SF_AF=5 +define+SF_AE=3`). `DATA_W` is 8. The bins of `sf_cov` are written for `DEPTH` 16, so the second configuration reaches less coverage. Assertion pass counts from the regression of 2026-12-22: 13 assertions, every one passed at least once.
 
 ## Credit
 

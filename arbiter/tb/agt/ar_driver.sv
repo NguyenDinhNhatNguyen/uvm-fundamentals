@@ -26,6 +26,14 @@ class ar_driver extends uvm_driver #(ar_tlm);
     repeat (2) @(posedge vif.clk);
     forever begin
       seq_item_port.get_next_item(req);
+      if (req.reset) begin   // the inputs keep their values during the reset
+        @(negedge vif.clk);
+        clk_rst_vif.rst = 1;
+        repeat (2) @(negedge vif.clk);
+        clk_rst_vif.rst = 0;
+        seq_item_port.item_done();
+        continue;
+      end
       @(posedge vif.clk);
       n_cyc++;
       `uvm_info(get_name(), $sformatf("STIMULUS clock #%0d: %s", n_cyc, req.convert2string()), UVM_HIGH)

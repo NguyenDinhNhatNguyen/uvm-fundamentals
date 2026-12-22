@@ -12,6 +12,7 @@ Rule IDs refer to [spec.md](spec.md).
 | U6 | L5 | Back-to-back operations | continuous valid for 200 clocks | `al_sb` | none | P0 | Done | PASS in regression 2026-12-16 |
 | U7 | L2 | Idle clocks between operations, garbage operands with `in_valid = 0` | gaps and invalid operands | `al_sb`, SVA `A_NO_VALID_WITHOUT_INPUT` | none | P0 | Done | PASS in regression 2026-12-16 |
 | U8 | L2 to L4 | Random operands, random valid density | random | all | all | P1 | Done | PASS in regression 2026-12-16 |
+| O1 | L1 | Reset in the middle of an operation, then normal operation again | O1: reset after 1 to 4 accepted operations, then normal operations | `al_sb` (the model restarts at the reset) | none | P1 | Done | PASS in regression 2026-12-22. Mutant check: `v1` without reset is caught in this step. |
 
 Bug injection:
 
@@ -22,4 +23,4 @@ Bug injection:
 
 Priority: P0 must, P1 should, P2 could (reset, data path and protocol rules P0, random mix P1, extra measurements P2).
 
-Totals: 8 Done, 0 In progress, 0 Not started.
+Totals: 9 Done, 0 In progress, 0 Not started.

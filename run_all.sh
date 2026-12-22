@@ -13,6 +13,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 # ip | tests (comma separated) | plusargs added to every run | bug runs
 TABLE="
 sync_fifo|sf_demo_test,sf_smoke_test,sf_full_empty_test,sf_simul_rw_test,sf_reset_test,sf_rand_test||1 2 3
+sync_fifo|sf_demo_test,sf_full_empty_test,sf_rand_test|+define+SF_DEPTH=8 +define+SF_AF=5 +define+SF_AE=3|
 mux|mx_demo_test||1 2
 arbiter|ar_demo_test||1 2
 alu|al_demo_test||1 2
@@ -23,6 +24,7 @@ lfsr|lf_demo_test||1 2
 divider|dv_demo_test||1 2
 multiplier|mu_demo_test||1 2
 debouncer|db_demo_test||1 2
+debouncer|db_demo_test|+define+DB_N=4|
 clk_div|cd_demo_test||1 2
 ecc_secded|ec_demo_test||1 2
 "
@@ -50,7 +52,8 @@ run_one() {   # ip test plusargs bug(0|1|2) seed
     { [ "$ue" -gt 0 ] || [ "$af" -gt 0 ]; } && RUN_OK=1
   fi
   cp="$(echo "$out" | grep -m1 -E "\[CHECKPOINT\] .* FAIL" | sed -e 's/.*\[CHECKPOINT\] //' -e 's/ \.\.\. FAIL//' | cut -c1-60)"
-  RUN_TEXT="UVM_ERROR=$ue assertion_failures=$af${cp:+, first FAIL checkpoint: $cp}"
+  ap="$(echo "$out" | grep -m1 "^assertions:")"
+  RUN_TEXT="UVM_ERROR=$ue assertion_failures=$af${ap:+, $ap}${cp:+, first FAIL checkpoint: $cp}"
   FIRST_ERR="$(echo "$out" | grep -m1 -E '^# (UVM_ERROR|UVM_FATAL) [^:]|^# \*\* Error' | sed -e 's/@ [0-9]*: [^ ]* //' -e 's/^# //' | cut -c1-110)"
 }
 
@@ -67,7 +70,7 @@ while IFS='|' read -r ip tests args bugs; do
         r="FAIL"; fails=$((fails+1)); echo "$FIRST_ERR|$ip $t seed $s" >> "$ROOT/logs/failures.txt"
         (cd "$ROOT/$ip/sim" && SEED="$s" WAVE=1 ./run_questa.sh "$t" $args > /dev/null 2>&1; mv -f vsim.wlf "$ROOT/logs/${ip}_${t}_${s}.wlf" 2>/dev/null)
       fi
-      printf "%-12s %-16s %-12s %-11s %s  (%s)\n" "$ip" "$t" "normal" "$s" "$r" "$RUN_TEXT"
+      printf "%-12s %-16s %-12s %-11s %s  (%s)\n" "$ip" "$t" "${args:-normal}" "$s" "$r" "$RUN_TEXT"
     done
   done
   for b in $bugs; do

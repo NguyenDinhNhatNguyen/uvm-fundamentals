@@ -3,6 +3,7 @@ class mx_tlm extends uvm_sequence_item;
 
   `uvm_object_utils(mx_tlm)
 
+  bit               reset;       // 1: reset the DUT for 2 clocks, the other fields are not used
   rand bit [1:0]    chan;
   rand bit [31:0]   data;
   rand int unsigned idle_clks;   // clocks with in_req low before this request
@@ -14,7 +15,7 @@ class mx_tlm extends uvm_sequence_item;
   endfunction
 
   function string convert2string();
-    return $sformatf("chan=%0d data=0x%08h idle_clks=%0d", chan, data, idle_clks);
+    return reset ? "reset" : $sformatf("chan=%0d data=0x%08h idle_clks=%0d", chan, data, idle_clks);
   endfunction
 
 endclass

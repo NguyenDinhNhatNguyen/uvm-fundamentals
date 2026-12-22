@@ -38,4 +38,4 @@ The two bug logs are cut for the repository: the first 200 lines and the last 40
 
 ## Limits
 
-Only the filter time of 8 clocks is tested (the parameter `N` is not varied). `din` changes only after a clock edge, so a change at the edge itself (metastability) is not modelled. The edge assertions skip the two clocks after a reset sample, the scoreboard still checks them. The assertion pass counts were not collected. Not run on the course server.
+The filter time `N` is tested with 8 and 4 (`+define+DB_N=4`). `din` changes only after a clock edge, so a change at the edge itself (metastability) is not modelled. The edge assertions skip the two clocks after a reset sample, the scoreboard still checks them. Assertion pass counts from the regression of 2026-12-22: 3 assertions, every one passed at least once. Not run on the course server.

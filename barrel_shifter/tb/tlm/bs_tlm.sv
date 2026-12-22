@@ -3,6 +3,7 @@ class bs_tlm extends uvm_sequence_item;
 
   `uvm_object_utils(bs_tlm)
 
+  bit          reset;   // 1: reset the DUT for 4 clocks, the other fields are not used
   bit          valid;
   bit [31:0]   data;
   bit [4:0]    amt;
@@ -13,7 +14,7 @@ class bs_tlm extends uvm_sequence_item;
   endfunction
 
   function string convert2string();
-    return $sformatf("valid=%0b mode=%0d amt=%0d data=0x%08h", valid, mode, amt, data);
+    return reset ? "reset" : $sformatf("valid=%0b mode=%0d amt=%0d data=0x%08h", valid, mode, amt, data);
   endfunction
 
 endclass

@@ -4,7 +4,7 @@ class db_sb extends uvm_scoreboard;
 
   `uvm_component_utils(db_sb)
 
-  localparam int unsigned N = 8;
+  int unsigned N = 8;   // filter time of the DUT, set by top.sv
 
   uvm_analysis_imp #(db_cycle, db_sb) cyc_imp;
 
@@ -36,6 +36,11 @@ class db_sb extends uvm_scoreboard;
     cg_filt  = new;
     cg_acc   = new;
     cg_rst   = new;
+  endfunction
+
+  function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+    void'(uvm_config_db #(int unsigned)::get(this, "", "DB_N", N));
   endfunction
 
   function void write(db_cycle c);

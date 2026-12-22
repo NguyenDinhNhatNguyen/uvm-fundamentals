@@ -3,6 +3,7 @@ class ec_tlm extends uvm_sequence_item;
 
   `uvm_object_utils(ec_tlm)
 
+  bit          reset;   // 1: reset the DUT for 4 clocks, the other fields are not used
   bit          valid;
   bit          op;            // 0 encode, 1 decode
   bit [31:0]   data;
@@ -13,7 +14,7 @@ class ec_tlm extends uvm_sequence_item;
   endfunction
 
   function string convert2string();
-    return $sformatf("valid=%0b op=%0s data=0x%08h code=0x%010h", valid, op ? "DEC" : "ENC", data, code);
+    return reset ? "reset" : $sformatf("valid=%0b op=%0s data=0x%08h code=0x%010h", valid, op ? "DEC" : "ENC", data, code);
   endfunction
 
 endclass
